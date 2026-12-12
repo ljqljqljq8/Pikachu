@@ -4,7 +4,8 @@ import {dress,safeLook} from './garments.js'
 import {createBulba} from './bulba.js'
 import {meadow} from './meadow.js'
 import {icon,logo} from './icons.js'
-import {sounds,toys} from './toys.js'
+import {sounds} from './game-audio.js'
+import {toys} from './toys.js'
 import {kiosk,openKitchen} from './parlor.js'
 import {openBedroom} from './bedroom.js'
 import {earDoor} from './ear-room.js'
@@ -15,14 +16,23 @@ const actions={pet:'摸摸头',fruit:'喂树果',ball:'玩皮球',bubbles:'吹�
 const record='bulba-park:meadow:1'
 const state={heart:0,fruit:6,best:{},stamps:[],wear:'plain',sound:true}
 try{Object.assign(state,JSON.parse(localStorage.getItem(record)||'{}'))}catch{}
-const audio=sounds()
+const audio=sounds(state.sound,soundStatus)
+function soundStatus(){
+ const b=$('sound')
+ if(!b)return
+ const status=audio.ready?'playing':audio.active?'waiting':'muted'
+ if(b.dataset.status===status)return
+ b.dataset.status=status
+ b.innerHTML=icon(audio.active?'sound':'mute')
+ b.title=audio.ready?'关闭声音':audio.active?'点击试听并开启声音':'打开声音'
+ b.setAttribute('aria-label',b.title)
+ b.setAttribute('aria-pressed',String(audio.ready))
+}
 let storageOK=true,notice=0
 function stats(){
  $('heart').innerHTML=icon('love')+state.heart
  $('apples').innerHTML=icon('fruit')+state.fruit
- $('sound').innerHTML=icon(audio.active?'sound':'mute')
- $('sound').title=audio.active?'关闭声音':'打开声音'
- $('sound').setAttribute('aria-pressed',String(audio.active))
+ soundStatus()
 }
 function save(){
  try{localStorage.setItem(record,JSON.stringify(state))}catch{storageOK=false}
@@ -387,7 +397,6 @@ function main(){
  canvas.addEventListener('wheel',e=>{e.preventDefault();if(games.free)zoom=clamp(zoom*Math.exp(e.deltaY*.00088),.58,1.47)},{passive:false})
  window.addEventListener('keydown',e=>{
   if($('info').open)return
-  audio.unlock()
   if(inCloset){closet.key(e);return}
   if(inBed){
    if(e.code==='Escape')leaveBedroom()
@@ -418,7 +427,6 @@ function main(){
  })
  window.addEventListener('keyup',e=>{keys.delete(e.code);if(inBed)bedroom.key(e.code,false);if(inEar){if(e.code==='Space')ears.up('key');else ears.key(e.code,false)}if(inside&&e.code==='Space')shop.release()})
  window.addEventListener('blur',()=>{keys.clear();pointers.clear();if(inEar)ears.cancel();if(inBed)bedroom.clear()})
- document.addEventListener('pointerdown',audio.unlock,{capture:true})
  window.addEventListener('resize',resize)
  document.querySelector('h1').innerHTML=logo
  $('dressUp').innerHTML=icon('dressUp')+'<span>装扮屋</span>'
@@ -435,7 +443,16 @@ function main(){
  $('reset').innerHTML=icon('center');$('reset').onclick=home
  for(let [k,label] of Object.entries(actions))button('actions','do-'+k,k,label,()=>activate(k))
  button('top','day','sun','切换昼夜',day)
- button('top','sound','sound','声音',()=>{audio.set(!audio.active);state.sound=audio.active;save();audio.note(3)})
+ button('top','sound','sound','声音',()=>{
+  audio.set(!audio.ready)
+  state.sound=audio.active;save()
+  if(audio.active){
+   audio.chime()
+   setTimeout(()=>{
+    if(audio.active&&!audio.ready&&!document.hidden)message('声音还没启动，请再点一下喇叭',3000)
+   },1000)
+  }
+ })
  button('top','camera','camera','拍照模式',()=>games.begin('camera'))
  button('top','help','help','玩法说明',help)
  document.addEventListener('pointerup',e=>{
@@ -448,7 +465,6 @@ function main(){
   const r=$('info').getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('info').close()
  })
- if(!state.sound)audio.set(false)
  resize();stats()
  if(location.hash==='#earhouse')enterEar()
  if(location.hash==='#closet')enterCloset()

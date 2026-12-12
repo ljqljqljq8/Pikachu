@@ -83,6 +83,8 @@ h1 svg{width:clamp(232px,22vw,365px);height:auto;overflow:visible}
 #stats button{font-size:clamp(17px,1.45vw,22px);font-weight:900;min-width:81px;background:var(--paper);border:2px solid #fff;border-radius:25px;box-shadow:0 3px 0 #eadfb9,0 4px 9px #3a4a1230;height:34px;justify-content:flex-start;gap:7px;padding:0 14px 0 0;font-family:'Trebuchet MS','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
 #stats svg{width:39px;height:39px;margin-left:-5px;filter:drop-shadow(0 1px 0 #fff)}
 .top{position:absolute;right:var(--edge);top:max(26px,env(safe-area-inset-top));display:flex;gap:clamp(10px,1vw,18px)}
+#sound{position:relative}
+#sound[data-status="waiting"]::after{content:"";position:absolute;right:0;bottom:0;width:24%;height:24%;background:#ffba3e;border:2px solid white;border-radius:50%;pointer-events:none}
 .round{background:var(--paper);border:2.5px solid white;border-radius:50%;width:var(--h);height:var(--h);box-shadow:var(--lift);padding:calc(var(--h) * .155)}
 #actions,#controls{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--floor);display:flex;align-items:center;gap:clamp(9px,1.17vw,21px)}
 .tile{border:3px solid white;background:linear-gradient(#fffef6 54%,#fff5da 100%);border-radius:31%;box-shadow:var(--lift);flex-direction:column;gap:1px;font-size:clamp(14px,1.14vw,18px);height:calc(var(--tile)*1.075);width:var(--tile);line-height:1.5;letter-spacing:.025em}

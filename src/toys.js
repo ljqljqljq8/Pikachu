@@ -1,42 +1,7 @@
-import {fireworkSounds} from './firework-sound.js'
 import {T,pi,TAU,V,lerp,rnd,pick,env,group,paint,mesh,ball,shadow,surface,tint,canvasMap} from './art.js'
 import {apple} from './meadow.js'
 import {icon} from './icons.js'
 const $=id=>document.getElementById(id)
-export function sounds(){
- let ctx=null,on=true,track=0
- const fireworks=fireworkSounds(()=>on?ctx:null)
- const notes=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5]
- function unlock(){
-  try{
-   if(!ctx&&on)ctx=new (window.AudioContext||window.webkitAudioContext)()
-   if(ctx?.state==='suspended'&&on)ctx.resume()
-  }catch{}
- }
- function note(n,len=.24,offset=0,vol=.11,octave=1){
-  if(!on||!ctx)return
-  const t=ctx.currentTime+offset
-  for(let k of [1,2.002]){
-   const osc=ctx.createOscillator(),g=ctx.createGain()
-   osc.frequency.value=notes[n%8]*octave*k
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k===1?vol:vol*.19,t+.013)
-   g.gain.exponentialRampToValueAtTime(.0001,t+len+.04)
-   osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+len+.08)
-  }
- }
- function chime(){[2,4,5].forEach((v,i)=>note(v,.31,i*.085))}
- function song(){
-  const mel=[0,2,3,2,4,3,5,-1,4,3,2,1,0,1,3,-1,2,2,4,5,6,5,4,2,1,2,3,4,3,1,0,-1]
-  let i=0
-  function pulse(){
-   if(mel[i]>=0)note(mel[i],.25,0,.061)
-   if(i%2===0)note([0,2,3,1,4,0,1,3][i/4|0],.41,0,.1,.25)
-   i=(i+1)%mel.length
-  }
-  clearInterval(track);pulse();track=setInterval(pulse,190)
- }
- return {unlock,note,chime,song,fireworks,stop(){clearInterval(track)},get active(){return on},set(v){on=v;if(!on){fireworks.stop();ctx?.suspend().catch(()=>{})}else unlock()}}
-}
 export function toys(scene,camera){
  const pops=[],burst=[],fruits=[],rising=[]
  const overlay=$('effects')
