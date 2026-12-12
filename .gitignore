@@ -1,0 +1,11 @@
+/node_modules/
+/output/
+/backups/
+/checks/
+/deploy/
+.env
+.env.*
+*.log
+*.local
+*.pem
+*.key

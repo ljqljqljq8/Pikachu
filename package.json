@@ -1,0 +1,8 @@
+{
+  "name": "bulba-park",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "build": "node tools/build.cjs", "check": "node tools/check.cjs" },
+  "dependencies": { "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.25.12", "playwright": "1.58.2" }
+}

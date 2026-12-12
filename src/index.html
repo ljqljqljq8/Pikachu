@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>妙蛙种子乐园</title>
+<style>/*styles*/</style>
+</head>
+<body>
+<main id="park">
+<canvas id="world" aria-label="妙蛙种子和伙伴们的草地。点击角色互动，点击草地走动，拖动转动视角。"></canvas>
+<div id="hud">
+ <header><h1></h1>
+ <div id="stats"><button id="heart" title="亲密度，查看手册"></button><button id="apples" title="树果，点击采摘"></button></div>
+ </header>
+ <nav class="top" aria-label="乐园设置"></nav>
+ <nav id="actions" aria-label="和妙蛙种子玩"></nav>
+ <button id="dressUp" aria-label="装扮屋"></button>
+ <button class="side" id="album" aria-label="乐园手册"></button>
+ <button class="side" id="ear" aria-label="听力妙妙屋"></button>
+ <button class="side" id="bed" aria-label="妙蛙卧室"></button>
+ <button class="side" id="ice" aria-label="冰淇淋屋"></button>
+ <button class="round" id="reset" title="回到初始视角" aria-label="回到初始视角" hidden></button>
+</div>
+<div id="effects"></div>
+<div id="message" aria-live="polite"></div>
+<div id="mode" hidden>
+ <div id="score"></div>
+ <button class="round" id="leave" aria-label="退出"></button>
+ <div id="controls"></div>
+</div>
+<section id="closet" aria-label="妙蛙装扮屋" hidden></section>
+<section id="bedroom" aria-label="妙蛙卧室" hidden></section>
+<section id="earhouse" aria-label="听力妙妙屋" hidden></section>
+<section id="kitchen" hidden>
+ <div class="shopTitle">冰淇淋屋 <b id="layers"></b></div>
+ <div id="iceTip" aria-live="polite"></div>
+ <button id="outShop" class="round" aria-label="离开冰淇淋屋"></button>
+ <div id="counter"></div>
+</section>
+<dialog id="info" aria-labelledby="infoTitle"><button class="round" id="dismiss" aria-label="关闭"></button><h2 id="infoTitle"></h2><div id="content"></div></dialog>
+<div id="boot"><div id="sprout"></div><b>正在唤醒妙蛙种子…</b></div>
+</main>
+<script>/*game*/</script>
+</body></html>

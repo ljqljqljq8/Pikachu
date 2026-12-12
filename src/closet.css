@@ -1,0 +1,90 @@
+#dressUp,.closet-sign,#fitTools button{
+ background:var(--paper);border:3px solid #fff;border-radius:40px;box-shadow:var(--lift);
+ display:flex;align-items:center;justify-content:center;gap:.36em;font-weight:900
+}
+#dressUp{position:absolute;right:var(--edge);top:calc(max(26px,env(safe-area-inset-top)) + var(--h) + 18px);padding:4px .82em 4px .48em;font-size:clamp(15px,1.31vw,20px);color:#a63853}
+#dressUp svg{width:2em;height:2em}
+#closet{position:absolute;inset:0;overflow:hidden;touch-action:none;--tea:#166857;--blush:#b83e53;--space:clamp(12px,2.3vw,42px);--card:min(42vw,76vh,740px);--stage:calc(100% - var(--card) - var(--space));--foot:clamp(75px,13vh,138px)}
+.closet-sign{position:absolute;left:var(--space);top:var(--space);font-size:clamp(19px,1.86vw,33px);padding:.19em .96em .19em .39em;color:#a53c52;letter-spacing:.04em;pointer-events:none}
+.closet-sign svg{width:1.86em;height:1.86em}
+#outCloset{position:absolute;right:var(--space);top:var(--space);z-index:1}
+#fitting{position:absolute;left:0;top:6%;width:var(--stage);bottom:var(--foot);cursor:grab;touch-action:none}
+#fitting:active{cursor:grabbing}
+#fitTools{position:absolute;bottom:max(3.9vh,env(safe-area-inset-bottom));left:0;width:var(--stage);display:grid;justify-items:center;gap:1.7vh;pointer-events:none}
+#fitTools span{font-weight:800;font-size:clamp(12px,1.14vw,19px);color:#874f3a;text-shadow:0 1px 3px #fff6d4}
+#fitTools>div{display:flex;gap:1.2vw}
+#fitTools button,.ward-bottom button,#fitMix{padding:.6em 1em;font-size:clamp(14px,1.3vw,21px);color:var(--tea);gap:.34em}
+#fitTools svg,.ward-bottom svg,#fitMix svg{width:1.29em;height:1.29em}
+#fitTools button[aria-pressed=true],#fitSave{color:white;background:#159578;box-shadow:0 4px 0 #0a6956,0 7px 11px #89452830}
+#wardrobe{position:absolute;right:var(--space);top:54%;transform:translateY(-50%);width:var(--card);height:min(77vh,calc(var(--card)*1.17));background:#fff9e9;border:4px solid white;box-shadow:0 7px 0 #ecaf79,0 17px 35px #87422c33;border-radius:clamp(23px,2.4vw,40px);padding:clamp(12px,min(1.7vw,2.55vh),32px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(10px,2.15vh,23px);color:#734336}
+.ward-top,.ward-bottom{display:flex;align-items:center;justify-content:space-between}
+.ward-top strong{font-size:clamp(20px,2.06vw,34px);letter-spacing:.045em}
+#fitMix{padding:.38em .82em .38em .61em;background:#ffe3d7;border-radius:24px;color:var(--blush);font-size:clamp(14px,1.16vw,20px)}
+#fitMix svg{transform:rotate(-13deg)}
+.ward-tabs{display:grid;grid-template-columns:repeat(6,1fr);padding:4px;background:#f1e7d3;border-radius:18px}
+.ward-tabs button{font-size:clamp(14px,1.23vw,22px);padding:.52em 0;color:#84604a;border-radius:14px}
+.ward-tabs [aria-pressed=true]{background:#eb6378;color:white;box-shadow:0 3px 0 #c34054}
+#wardItems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:min(1vw,1.64vh)}
+#wardItems[data-count="9"]{grid-template-rows:repeat(3,minmax(0,1fr))}
+#wardItems[data-count="7"]{grid-template-rows:repeat(2,minmax(0,1fr)) minmax(34px,.38fr)}
+#wardItems[data-count="7"] [data-item="0"]{grid-column:1/-1;flex-direction:row}
+#wardItems[data-count="7"] [data-item="0"]>svg{flex:none;width:1.55em;height:1.55em}
+#wardItems button{position:relative;flex-direction:column;border-radius:17px;background:#fffef9;border:2px solid #f1dfbf;box-shadow:0 3px #edd2aa;gap:.25em;font-size:clamp(13px,1.24vw,21px);padding:.36em 0 .46em;min-height:0}
+#wardItems button>svg{flex:1;min-height:0;max-height:108px;width:76%;filter:drop-shadow(0px 3px #89432819)}
+#wardItems i{display:none;position:absolute;right:5%;top:6%;background:#e65870;color:white;border-radius:50%;width:1.48em;height:1.48em;padding:.19em}
+#wardItems button[aria-pressed=true]{background:#ffe7df;border-color:#ed637a;box-shadow:0 2px #d84e66,inset 0 0 0 1px #ed637a;color:var(--blush)}
+#wardItems [aria-pressed=true] i{display:block}
+.ward-bottom{gap:1vw}
+.ward-bottom button{border-radius:40px;padding:.72em 1.4em;font-weight:900}
+#fitClear{background:#f5ebd9;box-shadow:0 4px #dfc5a2;color:#7a5843}
+#fitSave{flex:1;font-size:clamp(16px,1.44vw,25px)}
+#wardItems[data-count="9"] button{gap:.03em;padding:.13em 0 .34em}
+@media(max-width:900px),(max-height:640px){
+ #closet{--card:min(46vw,81vh);--foot:13vh}
+ #wardrobe{padding:12px;gap:10px}
+ .ward-tabs button{padding:.38em 0}
+ #fitTools button,.ward-bottom button{padding:.47em .79em}
+ #wardItems button{padding:.18em 0 .27em;gap:0}
+ #fitTools{gap:1vh}
+}
+@media(max-aspect-ratio:1/1),(max-width:670px) and (min-height:535px){
+ #dressUp{top:78px;font-size:14px;padding:1px .68em 1px .25em}
+ #closet{--space:3vw;--card:94vw;--stage:100%;--shelf:min(50vh,111vw);--safe:max(14px,env(safe-area-inset-bottom))}
+ #wardrobe{top:auto;bottom:var(--safe);height:var(--shelf);transform:none;padding:clamp(9px,1.36vh,18px);gap:1.25vh}
+ #fitting{top:5%;bottom:calc(var(--shelf) + var(--safe) + 6.6vh)}
+ #fitTools{bottom:calc(var(--shelf) + var(--safe) + 1.86vh)}
+ #fitTools span{display:none}
+ #fitTools>div{gap:2.6vw}
+ #fitTools button{padding:.42em .76em;font-size:clamp(12px,3.33vw,16px)}
+ #outCloset{width:39px;height:39px}
+ .closet-sign{font-size:clamp(15px,3.71vw,26px)}
+ .ward-top strong{font-size:clamp(17px,4.8vw,27px)}
+ #wardItems{gap:1.3vh 2vw}
+ .ward-bottom{gap:3vw}
+ #fitMix{padding:.21em .66em}
+ .ward-bottom button{padding:.42em 1.2em}
+ #fitSave{font-size:16px}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+ #closet{--space:2vw;--card:46vw;--foot:13vh}
+ #dressUp{font-size:12px;top:65px;padding:1px 9px}
+ #wardrobe{top:50%;height:92vh;right:calc(var(--space) + 45px);padding:9px;gap:7px;border-width:3px}
+ #outCloset{top:4vh;width:34px;height:34px;padding:6px}
+ #fitting,#fitTools{width:calc(var(--stage) - 45px)}
+ #fitTools span{display:none}
+ #fitTools button{padding:.34em .66em;font-size:12px}
+ #fitMix,.ward-tabs button,.ward-bottom button,#fitSave{padding:.25em .4em;font-size:13px}
+ .ward-top strong{font-size:17px}
+ #wardItems button{font-size:11px}
+ .closet-sign{font-size:13px;top:2vh}
+}
+@media(max-height:440px) and (min-aspect-ratio:1/1),(max-height:740px) and (max-aspect-ratio:1/1){
+ #wardItems[data-count="9"] button{padding:.04em 0}
+ #wardItems[data-count="9"] button span{font-size:11px}
+ #wardItems[data-count="9"] button>svg{width:65%}
+}
+@media(max-height:650px) and (max-aspect-ratio:1/1){
+ .ward-top strong{font-size:15px}
+ #wardItems button{font-size:11px}
+ #fitTools button,.ward-bottom button,#fitSave,.ward-tabs button{font-size:12px;padding:.24em .47em}
+}
