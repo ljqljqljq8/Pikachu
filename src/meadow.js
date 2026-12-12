@@ -260,9 +260,9 @@ function bunch(scene){
  return g
 }
 function butterflies(scene){
- const flies=[]
+ const daylight=group(scene),flies=[]
  for(let i=0;i<13;i++){
-  const g=group(scene),w=[],b=pick([0xffad32,0xff849a,0xffdd53,0x67befa])
+  const g=group(daylight),w=[],b=pick([0xffad32,0xff849a,0xffdd53,0x67befa])
   const x=i===0?-1.72:(i%2?1:-1)*rnd(4.35,7.5),y=i===0?2.135:rnd(.33,1.56),z=i===0?.386:rnd(-6,-2.85)
   ball(g,0x683d37,0,0,0,.015,.088,.016,8).rotation.x=-.5
   for(let j of [-1,1]){
@@ -279,7 +279,10 @@ function butterflies(scene){
    w[0].rotation.y=1.22*Math.sin(t*18+i);w[1].rotation.y=-w[0].rotation.y
   })
  }
- return t=>flies.forEach(fn=>fn(t))
+ return (t,concert)=>{
+  daylight.visible=!concert&&env.day.value>.5
+  if(daylight.visible)flies.forEach(fn=>fn(t))
+ }
 }
 export function meadow(scene){
  const air=sky(scene);ground(scene);grass(scene);flowers(scene)
@@ -297,8 +300,8 @@ export function meadow(scene){
    for(const o of parts)o.visible=g.visible&&o.userData.ready===undefined
   }
   for(let g of [rotor.parent,stall,helium])g.visible=!blocks(g.position.x,g.position.z,g===helium?1.085:2.51)
- },spin(){boost=6},tick(t,dt){
-  air(t);wings(t)
+ },spin(){boost=6},tick(t,dt,concert){
+  air(t);wings(t,concert)
   rotor.rotation.z+=dt*(.245+boost);boost*=Math.exp(-dt*1.05)
   ripples.position.x=5.18+.13*Math.sin(t*1.9)
   helium.rotation.z=.05*Math.sin(1.37*t)

@@ -1,3 +1,4 @@
+import intro from './assets/night-intro.mp3'
 import {fireworkSounds} from './firework-sound.js'
 
 // On iPhones Web Audio effects can be routed as ringer sounds. Request the
@@ -44,6 +45,62 @@ function iphoneOutput(){
 export function sounds(enabled,changed){
  let ctx=null,on=enabled,track=0,queued=[],pageAway=false,welcomed=false
  const output=iphoneOutput(),voices=new Set()
+ let decoded,clip,request=0
+ function stopIntro(){
+  request++
+  if(clip){
+   clip.source.onended=null
+   clip.source.stop()
+   clip.source.disconnect()
+   clearInterval(clip.keepAlive)
+   clip=null
+  }
+ }
+ async function playIntro(){
+  stopIntro()
+  unlock()
+  if(!ctx||!on)return false
+  for(const osc of voices)osc.stop()
+  const id=request,device=ctx
+  // A cached buffer can resolve before a muted iPhone context wakes up.
+  // Give the resume started by this tap a bounded window to settle.
+  if(!ready()){
+   await new Promise(resolve=>{
+    const done=()=>{
+     clearTimeout(timeout)
+     device.removeEventListener('statechange',check)
+     resolve()
+    }
+    const check=()=>{if(ready()||id!==request)done()}
+    const timeout=setTimeout(done,1300)
+    device.addEventListener('statechange',check)
+    check()
+   })
+  }
+  if(id!==request||!ready())return false
+  try{
+   decoded??=device.decodeAudioData(intro.slice().buffer)
+   const buffer=await decoded
+   if(id!==request||!ready()||ctx!==device)return false
+   const source=device.createBufferSource(),level=device.createGain(),start=device.currentTime
+   // Start after the MP3 bit reservoir has filled, then fade before the cheers.
+   const duration=Math.min(5.15,buffer.duration-.08)
+   source.buffer=buffer
+   level.gain.setValueAtTime(0,start)
+   level.gain.linearRampToValueAtTime(.6,start+.12)
+   level.gain.setValueAtTime(.6,start+duration-.34)
+   level.gain.linearRampToValueAtTime(0,start+duration)
+   source.connect(level);level.connect(device.destination)
+   source.onended=()=>{if(clip?.source===source)stopIntro()}
+   source.start(start,.064,duration)
+   output.play()
+   clip={source,start,duration,keepAlive:setInterval(()=>{if(ready())output.play()},1500)}
+   return true
+  }catch{
+   decoded=null
+   return false
+  }
+ }
  const visible=()=>!pageAway&&!document.hidden
  const ready=()=>on&&visible()&&ctx?.state==='running'
  const fireworks=fireworkSounds(()=>{
@@ -78,6 +135,7 @@ export function sounds(enabled,changed){
   sync()
  }
  function pause(){
+  if(!on)stopIntro()
   queued.length=0
   for(const osc of voices)osc.stop()
   voices.clear()
@@ -149,7 +207,9 @@ export function sounds(enabled,changed){
   clearInterval(track);pulse();track=setInterval(pulse,190)
  }
  return {
-  unlock,note,chime,song,fireworks,stop(){clearInterval(track)},
+  unlock,note,chime,song,fireworks,playIntro,stopIntro,
+  get introProgress(){return clip?Math.min(1,(ctx.currentTime-clip.start)/clip.duration):1},
+  stop(){clearInterval(track);stopIntro()},
   get active(){return on},
   get ready(){return ready()},
   set(value){

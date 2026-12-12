@@ -4,7 +4,7 @@ function deps(pkg) { return require(require.resolve(pkg,{paths:[root,...(process
 function bundle(){
  const js=deps("esbuild").buildSync({
     entryPoints:[path.join(root,"src/main.js")],bundle:true,format:"iife",target:"es2020",
-    write:false,minify:true,legalComments:"inline",charset:"utf8",
+    loader:{'.mp3':'binary'},write:false,minify:true,legalComments:"inline",charset:"utf8",
     nodePaths:(process.env.NODE_PATH||'').split(path.delimiter).filter(Boolean)
  }).outputFiles[0].text;
  const read=name=>fs.readFileSync(path.join(root,'src',name),'utf8');

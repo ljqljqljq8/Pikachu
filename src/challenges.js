@@ -1,16 +1,22 @@
 import {T,V,clamp,rnd,lerp} from './art.js'
+import {catchBall} from './catch-ball.js'
 import {icon} from './icons.js'
 const $=id=>document.getElementById(id)
 export function challenges(ctx){
  const {hero,actors,fx,audio,progress,save,earn,home,pose,show,photo}=ctx
- const score=$('score'),controls=$('controls')
+ const score=$('score'),controls=$('controls'),panel=$('mode')
+ const match=catchBall(ctx,ctx.scene)
+ let recital=0,playing=false,starting=false
  let mode='',elapsed=0,hits=0,items=[],next=0,step=0,sequence=[],listen=0,flash=0,wait=0,holding=false,gameover=false
- const labels={fruit:'接树果',bubbles:'戳泡泡',music:'音乐记忆',party:'派对时间',camera:'拍照'}
+ const labels={ball:'接皮球',fruit:'接树果',bubbles:'戳泡泡',music:'音乐记忆',party:'派对时间',camera:'拍照'}
  function chip(label,fn,id='',primary=false){
   const b=document.createElement('button');controls.append(b);b.className='pill'+(primary?' primary':'');b.innerHTML=label;b.id=id;b.onclick=fn;return b
  }
  function leave(){
   if(!mode)return
+  if(mode==='ball')match.stop()
+  recital++;playing=starting=false;delete panel.dataset.game
+  score.hidden=false
   mode='';gameover=false;items=[];audio.stop()
   for(const a of actors){a.outfit=null;a.until=0}
   for(const m of [...fx.fruits,...fx.rising])m.visible=false
@@ -34,9 +40,10 @@ export function challenges(ctx){
   leave()
   if(type!=='camera')home()
   ctx.cancel()
-  mode=type;elapsed=0;hits=0;next=0;items=[];step=0;wait=0;listen=0;holding=false;gameover=false
+  panel.dataset.game=mode=type;elapsed=0;hits=0;next=0;items=[];step=0;wait=0;listen=0;holding=false;gameover=false
   $('hud').hidden=true;$('mode').hidden=false;$('message').classList.remove('on')
   score.innerHTML=icon(type)+labels[type]
+  if(type==='ball')match.start(chip,leave)
   if(type==='party'){
    earn('party',3);audio.song()
    for(const a of actors)a.outfit='party'
@@ -49,12 +56,7 @@ export function challenges(ctx){
   }
   if(type==='music'){
    sequence=[Math.floor(rnd(0,4)),Math.floor(rnd(0,4)),Math.floor(rnd(0,4))]
-   hero.outfit='dj'
-   ;['Do','Re','Mi','Sol'].forEach((label,i)=>{
-    const b=chip(label,()=>press(i),'key'+i)
-    b.className='key';b.style.background=['#ffaaa2','#ffdb68','#86e4b2','#90d4ff'][i]
-   })
-   playSequence()
+   keyboard()
   }
   if(type==='fruit'){
    holding=true
@@ -63,6 +65,48 @@ export function challenges(ctx){
    $('guide').disabled=true
   }
   if(type==='bubbles')score.textContent='20 秒内戳破 10 个泡泡'
+ }
+ function keyboard(){
+  recital++;audio.stopIntro();playing=starting=false
+  panel.dataset.game=mode='music';controls.replaceChildren()
+  hero.outfit='dj'
+  ;['Do','Re','Mi','Sol'].forEach((label,i)=>{
+   const b=chip(label,()=>press(i),'key'+i)
+   b.className='key';b.style.background=['#ffaaa2','#ffdb68','#86e4b2','#90d4ff'][i]
+  })
+  score.hidden=false
+  wait=flash=0;gameover=false
+  playSequence()
+ }
+ async function perform(){
+  if(starting||mode!=='night')return
+  const id=++recital,b=$('replayIntro')
+  b.disabled=starting=true;b.hidden=true
+  $('toConcert').hidden=true
+  const ok=await audio.playIntro()
+  if(id!==recital)return
+  starting=false;playing=ok
+  b.textContent='点击播放'
+  b.disabled=b.hidden=ok
+  $('toConcert').hidden=ok
+ }
+ function nightShow(){
+  if(mode!=='music'||hits===4)return
+  panel.dataset.game=mode='night'
+  controls.replaceChildren()
+  score.hidden=true
+  chip('返回音乐会',keyboard,'toConcert')
+  chip('播放前奏',()=>{
+   if(!audio.active){audio.set(true);progress.sound=true;save()}
+   perform()
+  },'replayIntro',true)
+  for(const a of actors)a.emote('happy',.64,ctx.time(),true)
+  if(audio.active){
+   const id=++recital
+   $('replayIntro').hidden=$('toConcert').hidden=true
+   // Let the meadow turn dark before the first notes arrive.
+   setTimeout(()=>{if(recital===id&&mode==='night')perform()},460)
+  }else $('replayIntro').textContent='开启声音'
  }
  function playSequence(){
   listen=1;step=0;next=elapsed+.89
@@ -86,6 +130,7 @@ export function challenges(ctx){
   }else score.textContent='轮到你了　'+step+' / '+sequence.length
  }
  function tap(x,y){
+  if(mode==='music'&&ctx.wings.hit(x,y)){nightShow();return true}
   if(mode!=='bubbles')return false
   let best=-1,dist=Infinity
   items.forEach((o,i)=>{
@@ -101,6 +146,7 @@ export function challenges(ctx){
  }
  function range(){return Math.min(4.26,ctx.widthAtHero()*.77)}
  function steer(x){
+  if(mode==='ball')match.steer(x)
   if(mode==='fruit'&&holding)hero.target=V(clamp(2*x/innerWidth-1,-1,1)*range()/.83,0,0)
  }
  function spawn(){
@@ -120,6 +166,15 @@ export function challenges(ctx){
  function tick(dt,camera){
   if(!mode)return
   elapsed+=dt
+  if(mode==='ball'){match.tick(dt,camera);return}
+  if(mode==='night'&&playing){
+   if(audio.introProgress>=1){
+    playing=false
+    $('toConcert').hidden=$('replayIntro').hidden=$('replayIntro').disabled=false
+    $('replayIntro').textContent='再听一次'
+    hero.emote('love',1.7,ctx.time(),true);fx.hearts(hero)
+   }
+  }
   if(mode==='music'){
    if(flash&&elapsed>flash){for(let b of controls.children)b.classList.remove('lit');flash=0}
    if(wait&&elapsed>=wait){
@@ -158,5 +213,5 @@ export function challenges(ctx){
    })
   }
  }
- return {begin,leave,steer,tap,tick,press,get mode(){return mode},get free(){return !mode||mode==='camera'||mode==='party'}}
+ return {begin,leave,steer,tap,tick,press,blur:match.blur,afterPose(dt){if(mode==='ball')match.afterPose(dt)},get playing(){return playing},get mode(){return mode},get free(){return !mode||mode==='camera'||mode==='party'}}
 }

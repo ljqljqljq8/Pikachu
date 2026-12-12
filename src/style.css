@@ -103,6 +103,32 @@ button:hover{transform:translateY(-3px);filter:brightness(1.04)}
 #message{opacity:0;transform:translate(-50%,12px);transition:all .18s;z-index:5}
 #message.on{opacity:1;transform:translate(-50%,0)}
 #score svg,#message svg{width:29px;height:29px}
+
+#earnedWear{flex-wrap:wrap;gap:8px}
+#visitRoses{margin:0 auto;background:#ffebea;color:#a43956;border:1px solid #ffd5ce}
+#mode[data-game=night]::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 32%,#27124888 100%),linear-gradient(164deg,#7161c04a,transparent 47%,#b1347e25);pointer-events:none}
+[data-game=night] #controls{white-space:nowrap}
+[data-game=night] .pill{background:#282444ef;border:2px solid #ebdaff;color:#fff;box-shadow:0 4px #292044}
+#mode #replayIntro{background:#ede2ff;color:#50336b;min-width:112px;opacity:1}
+[data-game=ball] #score{gap:6px;border-color:#fff7d4;white-space:nowrap}
+[data-game=ball] #score i{display:flex;align-items:center;color:#e8e4d4;filter:grayscale(1);opacity:.56}
+[data-game=ball] #score i.won{color:#ffc632;filter:none;opacity:1}
+.catchCount{font-weight:900;color:#b9601e;margin:0 6px 0 2px;font-variant-numeric:tabular-nums}
+[data-game=ball] #controls{gap:12px;white-space:nowrap}
+#catchHint{font-size:clamp(14px,1.5vw,19px);padding:11px 20px;font-weight:800;color:#fff;border:1px solid #ffffff8f;border-radius:28px;background:#1d523cde;box-shadow:0 4px 8px #1e50283b;pointer-events:none}
+#goLeft,#goRight{width:60px;height:60px;padding:0 0 5px;font:800 44px/1 Arial;color:#277352;touch-action:none}
+@media(max-width:680px){
+ #message{max-width:76vw}
+ [data-game=ball] #score{padding:7px 11px;gap:4px}
+ [data-game=ball] #score svg{width:23px;height:24px}
+ #goLeft,#goRight{width:48px;height:48px;font-size:37px}
+ [data-game=ball] #controls{gap:8px}
+ #catchHint{padding:10px 12px;font-size:13px}
+}
+@media(max-height:520px){
+ #goLeft,#goRight{width:42px;height:42px;font-size:32px}
+}
+
 #effects>*{position:absolute;pointer-events:none;filter:drop-shadow(0 2px 3px #31583722);transform:translate(-50%,-50%);line-height:1}
 #effects svg{width:100%;height:100%}
 #leave,#dismiss{position:absolute;right:var(--edge);top:25px}

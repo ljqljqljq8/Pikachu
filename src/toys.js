@@ -26,6 +26,37 @@ export function toys(scene,camera){
  }
  confetti.visible=false
  const dummy=new T.Object3D()
+ // Pinpoint cores with a wide, soft halo. One instanced draw for the grove.
+ const shine=canvasMap(96,96,c=>{
+  const g=c.createRadialGradient(48,48,0,48,48,48)
+  for(const [at,color] of [[0,'#fffdeaff'],[.09,'#ffffbaff'],[.135,'#faff50e8'],[.21,'#e8ff3f70'],[.43,'#cbff4031'],[.77,'#b0fa1f0b'],[1,'#a8ff1200']])g.addColorStop(at,color)
+  c.fillStyle=g;c.fillRect(0,0,96,96)
+ })
+ const motes=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
+  map:shine,transparent:true,blending:T.AdditiveBlending,depthWrite:false
+ }),230)
+ motes.frustumCulled=false;motes.visible=false;motes.renderOrder=1;scene.add(motes)
+ const seeds=Array.from({length:motes.count},(_,i)=>{
+  const phase=i*2.39996
+  const close=i>=174,r=close?Math.sqrt((i-173.5)/56):Math.sqrt((i+.5)/174)
+  return [(close?3.6:10.8)*Math.cos(phase)*r,.23+(close?4.8:3.1)*((i*.7549)%1)**1.6,
+   (close?4.1:6.7)*Math.sin(phase)*r,1.6+(i*.714%1)*1.7,phase]
+ })
+ function fireflies(t,night){
+  motes.visible=night||env.day.value<.98
+  if(!motes.visible)return
+  motes.count=camera.aspect<1?seeds.length:174
+  motes.material.opacity=1-env.day.value
+  dummy.quaternion.copy(camera.quaternion)
+  seeds.forEach(([x,y,z,s,u],i)=>{
+   if(i>=motes.count)return
+   const pulse=(.5+.5*Math.sin(t*s+u))**1.64
+   dummy.position.set(x+.46*Math.sin(t*.49+u),y+.22*Math.sin(t*s*.43+u)+.13*Math.cos(t+u),z+.32*Math.cos(t*.56+u))
+   dummy.scale.setScalar((.044+.39*pulse)*(.84+.19*Math.sin(u)))
+   dummy.updateMatrix();motes.setMatrixAt(i,dummy.matrix)
+  })
+  motes.instanceMatrix.needsUpdate=true
+ }
  let bubbleTex=canvasMap(256,256,c=>{
   const rad=c.createRadialGradient(124,130,10,128,128,122)
   for(let [k,v] of [[0,'#c7f8ff34'],[.65,'#9bdfff62'],[.88,'#ffbdf8b6'],[.97,'#f9fdffe6'],[1,'#fffc']])rad.addColorStop(k,v)
@@ -64,21 +95,15 @@ export function toys(scene,camera){
    o.el.style.opacity=Math.min(1,(1-f)*4)
    if(f>=1){o.el.remove();pops.splice(i,1)}
   }
-  confetti.visible=party||night
-  if(confetti.visible)for(let j=0;j<burst.length;j++){
-   const {m,list}=burst[j]
-   m.visible=party||j===1||j===5
-   if(!m.visible)continue
+  fireflies(t,night)
+  confetti.visible=party
+  if(party)for(const {m,list} of burst){
    list.forEach(([x,y,z,s,u],i)=>{
-    if(party){
-     dummy.position.set(x+.78*Math.sin(t*s+u),6-(y+t*s)%6,z+Math.cos(t+u))
-     dummy.rotation.set(4*t+u,y*t,i+t*s);dummy.scale.set(1.85,1.24,1)
-    }else{
-     dummy.position.set(x*1.6+.55*Math.sin(u+t),.68+y*.36+.365*Math.cos(t*s),z*2+Math.cos(t*.42+u))
-     dummy.rotation.set(0,0,0);dummy.scale.setScalar(.45+.42*Math.sin(t*3+y*4));dummy.scale.y*=.32
-    }
+    dummy.position.set(x+.78*Math.sin(t*s+u),6-(y+t*s)%6,z+Math.cos(t+u))
+    dummy.rotation.set(4*t+u,y*t,i+t*s);dummy.scale.set(1.85,1.24,1)
     dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)
-   });m.instanceMatrix.needsUpdate=true
+   })
+   m.instanceMatrix.needsUpdate=true
   }
  }
  return {beach,toy,shade,feed,fruits,rising,pop,hearts,tick,project}

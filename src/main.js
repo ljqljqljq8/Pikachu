@@ -11,6 +11,8 @@ import {openBedroom} from './bedroom.js'
 import {earDoor} from './ear-room.js'
 import {openEarHouse} from './earhouse.js'
 import {challenges} from './challenges.js'
+import {nightWings} from './night-wings.js'
+import {gardenRewards} from './garden-rewards.js'
 const $=id=>document.getElementById(id)
 const actions={pet:'摸摸头',fruit:'喂树果',ball:'玩皮球',bubbles:'吹泡泡',party:'开派对',music:'音乐会'}
 const record='bulba-park:meadow:1'
@@ -64,8 +66,9 @@ function help(){
   ['dressUp','点「装扮屋」试穿衣帽、眼镜和鞋子，还能选择眼睛颜色。左右拖动妙蛙看背面，点「穿去乐园」保存。'],
   ['bed','点「妙蛙卧室」进入房间，点「清洁房间」，用摇杆、方向键或 WASD 控制妙蛙跑动，靠近小蟑螂会自动扑打。打满 5 只就能看窗外的烟花。'],
   ['ear','点小客人追上它。按住按钮，按箭头左右轻拖，让耳机稳在绿区。正压回零时松手，等鼓室图出现。也能按住空格键，轻点左或右方向键。'],
-  ['ball','点「玩皮球」把球抛出去。落地前再点草地，可以改变投球方向。'],
-  ['music','音乐会里记住亮起的琴键，按顺序点回去。也可以用数字键 1 到 4。'],
+  ['ball','点「玩皮球」，点金圈、左右滑动或用方向键移动。接到球就戴上小皇冠，接满 3 球过关。'],
+  ['star','右边苹果树下藏着红、白两株玫瑰。碰一碰，戴上同色蝴蝶结。也可以点击花朵让妙蛙跑过去。'],
+  ['music','音乐会里记住亮起的琴键，按顺序点回去，也可以用数字键 1 到 4。'],
   ['camera','拖动环顾草地，滚轮或双指缩放。点击相机拍照，按 Esc 退出当前玩法。'],
   ['book','去手册看印章和装扮。试试转动风车、戳破泡泡，或在夜晚开派对。']
  ]
@@ -147,9 +150,10 @@ function main(){
  const friend=createBulba(scene,-3.55,-2.4,.755,.579,'party'),dj=createBulba(scene,3.62,-2.5,.765,-.661,'dj')
  const actors=[hero,friend,dj]
  friend.emote('party',5,0)
- const fx=toys(scene,camera),shadowPass=sunlight(renderer,scene)
- let thrown=null,feedStart=-8,start=V(),dest=V(),end=V(),poseIndex=0,lastPet=-10
- const games=challenges({hero,actors,fx,audio,progress:state,home,cancel,photo,save,earn,pose,show,time:()=>t,widthAtHero:()=>camera.position.distanceTo(focus)*Math.tan(camera.fov*Math.PI/360)*aspect})
+ const fx=toys(scene,camera),wings=nightWings(scene,camera,fx),garden=gardenRewards(scene,hero)
+ let feedStart=-8,poseIndex=0,lastPet=-10
+ const games=challenges({hero,actors,fx,audio,scene,keys,wings,progress:state,home,cancel,photo,save,earn,pose,show,time:()=>t,widthAtHero:()=>camera.position.distanceTo(focus)*Math.tan(camera.fov*Math.PI/360)*aspect})
+ const shadowPass=sunlight(renderer,scene)
  function resize(){
   aspect=innerWidth/innerHeight;portrait=aspect<.94
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.65,Math.sqrt(3100000/(innerWidth*innerHeight))))
@@ -183,7 +187,7 @@ function main(){
   camera.lookAt(focus);camera.updateMatrixWorld();land.clearView(camera.position,focus,stall)
  }
  function cancel(){
-  thrown=null;hero.target=null;hero.speed=0;fx.beach.visible=false;feedStart=-10;fx.feed.visible=false;keys.clear()
+  hero.target=null;hero.speed=0;fx.beach.visible=false;feedStart=-10;fx.feed.visible=false;keys.clear()
  }
  function home(){
   cancel();zoom=1;elev=0;azimuth=0;away=false
@@ -194,8 +198,15 @@ function main(){
   const entries={ice:'做甜筒',ear:'稳住耳机',bed:'清洁房间',pet:'摸摸头',feed:'喂树果',ball:'接皮球',party:'开派对',camera:'拍合照',wind:'转风车',fruit:'接住 8 颗',bubbles:'戳破 10 个',music:'记住 4 轮'}
   const n=state.stamps.length
   const stamps=Object.entries(entries).map(([k,name])=>'<div class="stamp '+(state.stamps.includes(k)?'':'locked')+'">'+icon(({feed:'fruit',wind:'sun'})[k]||k)+name+'</div>').join('')
-  const wear=[['plain',state.look?.[1]?'衣橱帽饰':'原样'],['party','派对帽'],['dj','耳机'],['flower','小花']].map(([k,name])=>'<button class="outfit '+(hero.style===k?'active':'')+'" data-wear="'+k+'">'+name+'</button>').join('')
-  show('乐园手册　'+n+' / '+Object.keys(entries).length,'<div class="stamps">'+stamps+'</div><p>最好成绩　树果 '+(state.best.fruit||0)+'　泡泡 '+(state.best.bubbles||0)+'　音乐 '+(state.best.music||0)+' 轮　测耳朵 '+(state.earRounds||0)+' 次</p><div class="row">'+wear+'</div><p class="hint" id="wearHint">'+(n>=5?'已解锁小花，点选装扮就能穿上。':'集齐 5 枚印章，解锁小花装扮。')+(storageOK?'':' 此浏览器仅能临时保存进度。')+'</p>')
+  const unlocks=[['champion','小皇冠'],['redBow','红色蝴蝶结'],['whiteBow','白色蝴蝶结']].filter(([k])=>k==='champion'?state.stamps.includes('ball'):state.ribbons?.includes(k))
+  const wear=[['plain',state.look?.[1]?'衣橱帽饰':'原样'],['party','派对帽'],['dj','耳机'],['flower','小花'],...unlocks].map(([k,name])=>'<button class="outfit '+(hero.style===k?'active':'')+'" data-wear="'+k+'">'+name+'</button>').join('')
+  show('乐园手册　'+n+' / '+Object.keys(entries).length,'<div class="stamps">'+stamps+'</div><p>最好成绩　树果 '+(state.best.fruit||0)+'　泡泡 '+(state.best.bubbles||0)+'　音乐 '+(state.best.music||0)+' 轮　测耳朵 '+(state.earRounds||0)+' 次</p><button class="outfit" id="visitRoses">去苹果树下找玫瑰</button><div class="row" id="earnedWear">'+wear+'</div><p class="hint" id="wearHint">'+(n>=5?'已解锁小花，点选装扮就能穿上。':'集齐 5 枚印章，解锁小花装扮。')+(storageOK?'':' 此浏览器仅能临时保存进度。')+'</p>')
+  $('visitRoses').onclick=()=>{
+   $('info').close();home()
+   zoom=portrait?1.45:1.12
+   hero.target=V(3.41,0,-.085)
+   message('点点苹果树下的红玫瑰或白玫瑰吧',3200)
+  }
   for(const b of $('content').querySelectorAll('[data-wear]'))b.onclick=()=>{
    const key=b.dataset.wear
    if(key==='flower'&&n<5){$('wearHint').textContent='再收集 '+(5-n)+' 枚印章就能戴小花啦！';return}
@@ -227,7 +238,8 @@ function main(){
  }
  function day(){
   night=!night;$('day').innerHTML=icon(night?'moon':'sun');$('day').title=night?'切换为白天':'切换为夜晚'
-  audio.note(night?2:5,.61);message(night?'萤火虫出来啦':'又是晴朗的一天')
+  $('day').setAttribute('aria-label',$('day').title)
+  audio.note(night?2:5,.61);message(night?'萤火虫出来啦':'又是晴朗的一天',2600)
  }
  function pet(a=hero){
   const d=games.mode==='camera'
@@ -244,27 +256,16 @@ function main(){
   audio.note(0,.25)
  }
  function walkTo(p){
-  const x=clamp(p.x,-5.28,5.28),z=clamp(p.z,-3,3.32)
-  return V(x,0,z)
+  return V(clamp(p.x,-5.28,6.39),0,clamp(p.z,-3,3.32))
  }
- function toss(point){
-  cancel();const h=hero.root.position
-  start.copy(h).add(V(0,1.31,1.45))
-  if(point)dest.copy(walkTo(point))
-  else{
-   const side=h.x>1?-1:1
-   dest.copy(walkTo(h.clone().add(V(Math.cos(azimuth)*side*2.74-.52,.01,Math.sin(azimuth)*-side*2.4-.47))))
-  }
-  if(dest.distanceTo(h)<1.3)dest.x=h.x>0?h.x-2:h.x+2
-  for(const a of [friend,dj]){
-   const delta=dest.clone().sub(a.root.position)
-   if(delta.length()<1.94)dest.z=a.root.position.z+1.94
-  }
-  end.copy(h)
-  thrown={at:t,phase:'out'};fx.beach.visible=true
-  audio.note(2,.16);hero.emote('focus',1.23,t)
+ function findRose(b){
+  state.ribbons??=[]
+  if(!state.ribbons.includes(b.key))state.ribbons.push(b.key)
+  hero.style=state.wear=b.key
+  hero.emote('love',1.51,t,true);audio.chime();fx.hearts(hero);save()
+  message('戴上了'+b.label+'！')
  }
- function foodAndBall(){
+ function food(){
   const h=hero.root.position
   if(fx.feed.visible){
    const f=clamp((t-feedStart)/.74)
@@ -277,42 +278,16 @@ function main(){
     audio.note(0);audio.note(3,.26,.17);fx.hearts(hero,3)
    }
   }
-  if(!thrown)return
-  const elapsed=t-thrown.at
-  if(thrown.phase==='out'){
-   const f=clamp(elapsed/1.05)
-   fx.beach.position.lerpVectors(start,dest,f)
-   fx.toy.position.y=f<.68?1.17*4*(f/.68)*(1-f/.68)+.357*f/.68:.357+.41*Math.abs(Math.sin((f-.68)*Math.PI/.32))
-   if(elapsed>.49){hero.target=dest.clone();thrown.phase='chase'}
-  }else if(thrown.phase==='chase'){
-   const f=clamp(elapsed/1.05)
-   fx.beach.position.lerpVectors(start,dest,f)
-   fx.toy.position.y=.357+Math.abs(Math.sin(f*Math.PI*2))*1.06*(1-f)
-   if(f>=1&&h.distanceTo(dest)<1.49){
-    thrown.phase='return';thrown.at=t;hero.target=end.clone()
-    audio.note(4);hero.emote('happy',1.2,t,true)
-   }
-  }else{
-   const f=clamp(elapsed/.92)
-   fx.beach.position.lerpVectors(dest,end,f)
-   fx.toy.position.y=.359+4*f*(1-f)*.92
-   fx.toy.scale.setScalar(.354*(1-f**6))
-   if(f>=1){
-    fx.beach.visible=false;thrown=null;earn('ball',2);fx.hearts(hero,3);audio.chime()
-   }
-  }
-  if(thrown?.phase!=='return')fx.toy.scale.setScalar(.354)
-  fx.toy.rotation.set(t*4,t*2,t);fx.shade.position.y=.014-fx.beach.position.y
  }
  function activate(k){
   switch(k){
    case 'pet':pet();break
    case 'fruit':feed();break
-   case 'ball':toss();break
    default:games.begin(k)
   }
  }
  function movement(dt){
+  if(games.mode==='ball')return
   const h=hero.root.position,fruit=games.mode==='fruit'
   hero.lateral=0
   let x=+(keys.has('KeyD')||keys.has('ArrowRight'))- +(keys.has('KeyA')||keys.has('ArrowLeft'))
@@ -320,13 +295,12 @@ function main(){
   if(fruit)z=0
   let delta=V()
   if((x||z)&&(!games.mode||fruit)){
-   if(thrown){thrown=null;fx.beach.visible=false}
    hero.target=null;delta.set(Math.cos(azimuth)*x+Math.sin(azimuth)*z,0,-Math.sin(azimuth)*x+Math.cos(azimuth)*z).normalize()
   }else if(hero.target)delta.subVectors(hero.target,h)
   let l=delta.length()
   hero.speed=0
   if(l>.028){
-   const rate=fruit?7.2:thrown?5.46:3.5
+   const rate=fruit?7.2:3.5
    const p=walkTo(h.clone().addScaledVector(delta,Math.min(rate*dt,l)/l))
    if(fruit)p.x=clamp(p.x,-Math.min(4.7,camera.aspect*2.96),Math.min(4.7,camera.aspect*2.96))
    if(!fruit)for(let a of [friend,dj]){
@@ -352,6 +326,13 @@ function main(){
    if(ray.intersectObject(a.rig,true).length){pet(a);return}
   }
   if(games.mode)return
+  const rose=garden.pick(ray)
+  if(rose){
+   const offset=rose.key==='redBow'?V(-.93,0,.07):V(-.16,0,.93)
+   hero.target=walkTo(rose.plant.position.clone().add(offset))
+   hero.target.rose=rose.key
+   return
+  }
   if(stall.visible&&ray.intersectObject(stall,true).length){enterShop();return}
   const fruit=land.fruit.find(g=>g.visible&&ray.intersectObject(g,true).length)
   if(fruit){
@@ -365,7 +346,6 @@ function main(){
   if(land.helium.visible&&ray.intersectObject(land.helium,true).length){games.begin('party');return}
   let p=ray.ray.intersectPlane(plane,V())
   if(p){
-   if(thrown||ray.intersectObject(fx.toy).length&&fx.beach.visible){toss(p);return}
    hero.target=walkTo(p);fx.pop(hero.target,'star',27,.57,0,-26)
   }
  }
@@ -378,8 +358,9 @@ function main(){
  canvas.addEventListener('pointermove',e=>{
   const {clientX:x,clientY:y}=e
   lookX=x/innerWidth*2-1;lookY=y/innerHeight*2-1
-  games.steer(x)
-  const a=pointers.get(e.pointerId);if(!a||!games.free)return
+  const a=pointers.get(e.pointerId)
+  if(a||games.mode==='fruit')games.steer(x)
+  if(!a||!games.free)return
   if(pointers.size===2){
    const dist=pointerDist();a.x=x;a.y=y;zoom=clamp(zoom*dist/Math.max(1,pointerDist()),.58,1.47);return
   }
@@ -426,7 +407,7 @@ function main(){
   keys.add(e.code)
  })
  window.addEventListener('keyup',e=>{keys.delete(e.code);if(inBed)bedroom.key(e.code,false);if(inEar){if(e.code==='Space')ears.up('key');else ears.key(e.code,false)}if(inside&&e.code==='Space')shop.release()})
- window.addEventListener('blur',()=>{keys.clear();pointers.clear();if(inEar)ears.cancel();if(inBed)bedroom.clear()})
+ window.addEventListener('blur',()=>{keys.clear();pointers.clear();games.blur();if(inEar)ears.cancel();if(inBed)bedroom.clear()})
  window.addEventListener('resize',resize)
  document.querySelector('h1').innerHTML=logo
  $('dressUp').innerHTML=icon('dressUp')+'<span>装扮屋</span>'
@@ -477,18 +458,24 @@ function main(){
   if(inEar){ears.tick(dt);requestAnimationFrame(frame);return}
   if(inside&&!$('info').open){shop.tick(dt);requestAnimationFrame(frame);return}
   if(!$('info').open){
-   t+=dt;env.time.value=t;env.day.value=lerp(env.day.value,night?0:1,1-Math.exp(-dt*3.5))
-   const party=games.mode==='party',catching=games.mode==='fruit'
+   const concert=games.mode==='music',stage=games.mode==='night'
+   const dark=stage||(!concert&&night)
+   t+=dt;env.time.value=t;env.day.value=lerp(env.day.value,dark?0:1,1-Math.exp(-dt*(stage?5:3.5)))
+   const party=games.mode==='party',catching=games.mode==='fruit'||games.mode==='ball'
    movement(dt)
    if(!catching)adjustCamera(dt)
    games.tick(dt,camera)
-   for(let a of actors)a.tick(t,dt,party||a===dj&&games.mode!=='camera'&&Math.sin(t*1.41)>.62,a===hero?lookX:0,a===hero?lookY:0)
+   garden.tick(t,!games.mode,findRose)
+   const tracking=games.mode==='ball'
+   for(let a of actors)a.tick(t,dt,party||games.playing||a===dj&&games.mode!=='camera'&&Math.sin(t*1.41)>.62,a===hero&&!tracking?lookX:0,a===hero&&!tracking?lookY:0)
+   games.afterPose(dt)
+   wings.tick(t,dt,concert||dark&&!catching&&games.mode!=='bubbles',stage,games.playing)
    if(!games.mode){
     if(t>=musicAt){musicAt=t+1.92;fx.pop(dj.root.position.clone().add(V(.986,1.87,0)),'note',35,1.81,22,-66)}
     if(t>=nextParty){nextParty=t+6.6;friend.emote('happy',3.84,t,true)}
    }
    for(let a of land.fruit)if(a.userData.ready<t)delete a.userData.ready
-   foodAndBall();land.tick(t,dt);fx.tick(t,dt,party,night)
+   food();land.tick(t,dt,concert||stage);fx.tick(t,dt,party,dark)
    renderMeadow()
   }
   requestAnimationFrame(frame)

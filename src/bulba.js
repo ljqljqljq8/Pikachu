@@ -150,6 +150,7 @@ export function createBulba(scene,x,z,s,yaw,style='plain'){
    expression(t>this.blink&&mood==='joy'?'blink':mood,t,dt,this.iris)
    const wear=this.outfit||this.style;hat.visible=wear==='party';phones.visible=wear==='dj';flower.visible=wear==='flower'
    if(this.customHat)this.customHat.visible=!this.outfit&&wear==='plain'
+   if(this.rewards)for(const k in this.rewards)this.rewards[k].visible=wear===k
    const j=clamp((t-this.hopTime)/.635),h=j*(1-j)*3.3
    const bounce=(dance?.19*(.5+.5*beat):0)+h
    rig.position.y=bounce
