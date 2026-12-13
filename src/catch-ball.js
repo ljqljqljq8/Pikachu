@@ -1,3 +1,4 @@
+import {protectHold} from './hold.js'
 import {T,V,clamp,lerp,TAU} from './art.js'
 
 const R=.354,groundZ=1.73
@@ -26,6 +27,7 @@ export function catchBall({hero,fx,audio,earn,time,progress,keys},scene){
   const arrow=dir=>{
    const b=chip(dir<0?'‹':'›',()=>{},dir<0?'goLeft':'goRight')
    b.setAttribute('aria-label',dir<0?'向左移动':'向右移动')
+   protectHold(b)
    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held=dir;target=null}
    b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>{if(held===dir)held=0}
    b.onclick=e=>{if(!e.detail)target=hero.root.position.x+dir*1.2}

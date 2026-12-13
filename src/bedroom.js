@@ -1,3 +1,4 @@
+import {protectHold} from './hold.js'
 import {T,V,clamp,lerp,env} from './art.js'
 import {createBulba} from './bulba.js'
 import {bedroomSet} from './bedroom-decor.js'
@@ -110,6 +111,7 @@ export function openBedroom(renderer,{audio,earn,icon,exit}){
   }
  }
  for(const g of [field,joy]){
+  protectHold(g)
   g.onpointerdown=e=>{
    if(e.button!==0||ptr!==null)return
    if(phase!=='playing'){

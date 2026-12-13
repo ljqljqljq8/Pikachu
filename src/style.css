@@ -71,6 +71,9 @@ button:focus-visible{outline:4px solid #179ca9;outline-offset:4px}button:active{
 button svg{pointer-events:none;width:100%;height:100%;flex:none}
 [hidden]{display:none!important}
 #park,#world,#boot,#hud,#effects,#mode{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.hold-surface,.hold-surface *{
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;touch-action:none
+}
 #world{touch-action:none;cursor:grab}#world:active{cursor:grabbing}
 #hud,#mode,#effects{pointer-events:none}button,#controls{pointer-events:auto}
 #boot{background:linear-gradient(#92dcf3,#f4ffcb);display:grid;align-content:center;justify-items:center;gap:15px;z-index:10}

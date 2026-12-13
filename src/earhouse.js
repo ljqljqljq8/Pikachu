@@ -1,3 +1,4 @@
+import {protectHold} from './hold.js'
 import {clinic} from './ear-room.js'
 import {plot} from './ear-chart.js'
 import {types,names,newRound,press,move,release,advance,result,duration,liftTime,tolerance} from './ear-round.mjs'
@@ -270,7 +271,7 @@ export function openEarHouse(renderer,{audio,earn,state,icon,exit}){
  $('ehSwitch').onclick=()=>report(!tymp)
  picker.onchange=()=>picker.blur()
  $('ehAgain').onclick=restart
- pad.oncontextmenu=e=>e.preventDefault()
+ protectHold($('ehCoach'))
  pad.onpointerdown=e=>{
   if(e.button!==0||owner!==null||!['idle','failed'].includes(model.stage))return
   e.preventDefault();pad.setPointerCapture(e.pointerId);lastX=pointerX=e.clientX;down(e.pointerId)

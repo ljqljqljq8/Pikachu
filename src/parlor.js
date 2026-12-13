@@ -1,3 +1,4 @@
+import {protectHold} from './hold.js'
 import {T,pi,TAU,V,lerp,clamp,rnd,pick,env,paint,canvasMap,group,mesh,ball,tube,torus,box,stem,curve,surface,shadow,bake} from './art.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {createBulba} from './bulba.js'
@@ -285,7 +286,7 @@ export function openKitchen(renderer,context){
   for(let b of dock.querySelectorAll('[data-f]'))b.onclick=()=>choose(+b.dataset.f)
   $('decorate').onclick=decorate
   const lever=$('lever')
-  lever.oncontextmenu=e=>e.preventDefault()
+  protectHold(lever)
   lever.onpointerdown=e=>{
    if(phase!=='idle'||e.button!==0)return
    e.preventDefault();lever.setPointerCapture(e.pointerId);pressId=e.pointerId;start()
