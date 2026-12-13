@@ -1,7 +1,8 @@
-import {T,TAU,canvasMap,group,curve,ball,bake} from './art.js'
+import {T,TAU,decorMap,group,curve,ball,bake} from './art.js'
 
 // Cut-out cloth and lettering keep their silhouettes against the wallpaper.
 function cutout(parent,map,w,h,x,y,z){
+ if(!map)return
  map.colorSpace=T.SRGBColorSpace
  const m=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide})
  const q=new T.Mesh(new T.PlaneGeometry(w,h),m)
@@ -12,7 +13,7 @@ const cloth=[
  ['#ab87ec','#8551ba'],['#ff89ab','#d84272'],['#73bcf5','#367cc6']
 ]
 function pennant(ch,index){
- return canvasMap(220,312,(c,w,h)=>{
+ return decorMap(220,312,(c,w,h)=>{
   const grad=c.createLinearGradient(0,8,50,292)
   const [a,b]=cloth[index]
   grad.addColorStop(0,b);grad.addColorStop(.11,a);grad.addColorStop(1,b)
@@ -96,10 +97,18 @@ function xmasArt(c){
  function word(str,x,y,w,h,a,b){
   c.save()
   c.font='300px "Brush Script MT","Snell Roundhand","Segoe Script","Apple Chancery",cursive'
-  const m=c.measureText(str),mw=m.actualBoundingBoxLeft+m.actualBoundingBoxRight
-  c.translate(x,y);c.scale(w/mw,h/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent))
-  const tx=m.actualBoundingBoxLeft,ty=m.actualBoundingBoxAscent
-  const fill=c.createLinearGradient(0,0,0,m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)
+  // Some browsers expose only the advance width, or hide font metrics.
+  let m
+  try{m=c.measureText(str)}catch{}
+  const mw=m?.actualBoundingBoxLeft+m?.actualBoundingBoxRight
+  const mh=m?.actualBoundingBoxAscent+m?.actualBoundingBoxDescent
+  const ink=Number.isFinite(mw)&&mw>0&&Number.isFinite(mh)&&mh>0
+  const width=ink?mw:Number.isFinite(m?.width)&&m.width>0?m.width:165*str.length
+  const height=ink?mh:300
+  const tx=ink?m.actualBoundingBoxLeft:width/2,ty=ink?m.actualBoundingBoxAscent:height/2
+  if(!ink){c.textAlign='center';c.textBaseline='middle'}
+  c.translate(x,y);c.scale(w/width,h/height)
+  const fill=c.createLinearGradient(0,0,0,height)
   fill.addColorStop(0,a);fill.addColorStop(1,b)
   c.shadowColor='#8f411983';c.shadowOffsetY=11;c.shadowBlur=5
   c.strokeStyle='#fff9da';c.lineWidth=28;c.strokeText(str,tx,ty)
@@ -127,6 +136,6 @@ function xmasArt(c){
 }
 export function festiveScript(scene){
  const g=group(scene)
- cutout(g,canvasMap(1080,606,xmasArt),4.426,2.484,0,0,0)
+ cutout(g,decorMap(1080,606,xmasArt),4.426,2.484,0,0,0)
  return g
 }

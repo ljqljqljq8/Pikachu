@@ -103,13 +103,23 @@ function main(){
   }
  }
  function enterBedroom(){
-  if(inBed||inside||inEar)return
+  if(inBed||inCloset||inside||inEar)return
   cancel();games.leave();keys.clear();pointers.clear()
-  $('hud').hidden=$('effects').hidden=true;$('bedroom').hidden=false
+  // Keep the meadow controls usable until the bedroom has drawn its first frame.
   $('message').classList.remove('on');env.day.value=1
-  if(!bedroom)bedroom=openBedroom(renderer,{audio,earn,icon,exit:leaveBedroom})
-  if(state.look)dress(bedroom.actor,state.look,true)
-  inBed=true;bedroom.open()
+  try{
+   if(!bedroom)bedroom=openBedroom(renderer,{audio,earn,icon,exit:leaveBedroom})
+   if(state.look)dress(bedroom.actor,state.look,true)
+   bedroom.open()
+   bedroom.tick(0)
+  }catch(error){
+   env.day.value=night?0:1
+   console.error('Bedroom entry failed',error)
+   message('卧室没能打开，请再点一次「妙蛙卧室」',4000)
+   return
+  }
+  inBed=true
+  $('hud').hidden=$('effects').hidden=true;$('bedroom').hidden=false
  }
  function leaveBedroom(){
   inBed=false;bedroom.stop()

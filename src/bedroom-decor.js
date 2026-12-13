@@ -1,11 +1,11 @@
-import {T,V,pi,TAU,clamp,paint,canvasMap,group,mesh,ball,box,tube,torus,stem,curve,bake,shadow} from './art.js'
+import {T,V,pi,TAU,clamp,paint,decorMap,group,mesh,ball,box,tube,torus,stem,curve,bake,shadow} from './art.js'
 import {round} from './parlor.js'
 import {birthdayFlags,festiveScript} from './bedroom-greetings.js'
 import {nightWindow} from './bedroom-night.js'
 
 const cream=0xfff4cd,wood=0xba6235,birch=0xf3a64a,gold=0xffb629,red=0xe84544,green=0x167753
 const lamp=paint(0xfff3a0,{flat:.83}),white=0xfff9ed
-const quad=(p,tex,x,y,z,w,h,flat=.86)=>mesh(p,new T.PlaneGeometry(w,h),paint(0xffffff,{tex,flat}),x,y,z)
+const quad=(p,tex,x,y,z,w,h,flat=.86,fallback=0xffdf87)=>mesh(p,new T.PlaneGeometry(w,h),paint(tex?0xffffff:fallback,{tex,flat}),x,y,z)
 function star(ctx,x,y,r,col,tilt=0){
  ctx.fillStyle=col;ctx.beginPath()
  for(let k=0;k<10;k++){
@@ -23,14 +23,15 @@ function spark(p,x,y,z,r,c=lamp){
  ball(g,c,0,0,0,.48*r,.48*r,.274*r,14)
  return g
 }
-const haloMap=()=>canvasMap(128,128,c=>{
+const haloMap=()=>decorMap(128,128,c=>{
  const fade=c.createRadialGradient(64,64,0,64,64,64)
  fade.addColorStop(0,'#fff5aa');fade.addColorStop(.38,'#ffd45879');fade.addColorStop(1,'#ffc54900')
  c.fillStyle=fade;c.fillRect(0,0,128,128)
 })
 let halo
 function gleam(p,x,y,z,s,opacity){
- halo??=haloMap()
+ if(halo===undefined)halo=haloMap()
+ if(!halo)return
  const o=new T.Sprite(new T.SpriteMaterial({map:halo,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity}))
  o.position.set(x,y,z);o.scale.set(s,s,1);p.add(o);return o
 }
@@ -44,7 +45,7 @@ function bow(p,x,y,z,c=red,s=1){
 }
 function background(scene){
  const decor=group(scene)
- const paper=canvasMap(1536,768,(c,w,h)=>{
+ const paper=decorMap(1536,768,(c,w,h)=>{
   const grad=c.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#ffe29a');grad.addColorStop(.85,'#ffdf87');grad.addColorStop(1,'#fab768')
   c.fillStyle=grad;c.fillRect(0,0,w,h)
   for(let i=0;i<48;i++){
@@ -58,7 +59,7 @@ function background(scene){
  box(decor,cream,0,1.24,-.126,84,.128,.25)
  box(decor,wood,0,.103,-.101,84,.237,.28)
  box(decor,birch,0,.241,-.072,84,.12,.236)
- const planks=canvasMap(2048,1024,(c,w,h)=>{
+ const planks=decorMap(2048,1024,(c,w,h)=>{
   for(let j=0;j<20;j++){
    const y=j*h/20
    for(let i=-1;i<9;i++){
@@ -74,9 +75,9 @@ function background(scene){
    }
   }
  })
- quad(decor,planks,0,-.032,9.8,43,21.5,.58).rotation.x=-pi/2
+ quad(decor,planks,0,-.032,9.8,43,21.5,.58,0xf1af60).rotation.x=-pi/2
  bake(decor)
- const carpet=canvasMap(1152,1152,(c,w)=>{
+ const carpet=decorMap(1152,1152,(c,w)=>{
   const circle=(r,col)=>{c.fillStyle=col;c.beginPath();c.arc(576,576,r,0,TAU);c.fill()}
   circle(576,'#b86232');circle(565,'#fff1b9');circle(535,'#eb8051');circle(527,'#f5a040')
   circle(439,'#ffe7a5');circle(420,'#ffde8b')
@@ -91,13 +92,13 @@ function background(scene){
   }
   circle(116,'#ffd678')
  })
- const rug=mesh(scene,new T.CircleGeometry(1,96),paint(white,{tex:carpet,flat:.89}),0,.024,6.2)
+ const rug=mesh(scene,new T.CircleGeometry(1,96),paint(carpet?white:0xffde8b,{tex:carpet,flat:.89}),0,.024,6.2)
  rug.rotation.x=-pi/2
  return rug
 }
 function wallClock(scene){
  const g=group(scene)
- const tex=canvasMap(610,190,(c,w,h)=>{
+ const tex=decorMap(610,190,(c,w,h)=>{
   c.fillStyle='#613c39';c.fillRect(0,0,w,h)
   c.shadowBlur=14;c.shadowColor='#ffa345'
   c.fillStyle='#fff1a3';c.textAlign='center';c.textBaseline='middle'
@@ -106,7 +107,7 @@ function wallClock(scene){
  round(g,wood,0,0,0,2.47,.955,.26,.15)
  round(g,cream,0,0,.069,2.38,.875,.2,.094)
  round(g,0x693f3c,0,0,.176,2.2,.729,.11,.071)
- quad(g,tex,0,0,.235,2.139,.67,1)
+ if(tex)quad(g,tex,0,0,.235,2.139,.67,1)
  return bake(g)
 }
 function windowFrame(scene,fireworks){
@@ -135,8 +136,12 @@ function windowFrame(scene,fireworks){
   ball(r,cream,.432*j,1.736,.294,.265,.099,.135)
  }
  bake(r)
- const animate=nightWindow(g,fireworks)
- return {g,animate}
+ try{return {g,animate:nightWindow(g,fireworks)}}
+ catch(error){
+  console.warn('Animated window unavailable',error)
+  quad(g,null,0,0,.023,5.26,3.51,1,0x25396c)
+  return {g,animate(){}}
+ }
 }
 function partyBalloons(scene,s){
  const g=group(scene)
@@ -221,7 +226,7 @@ function tree(scene){
 }
 function bed(scene){
  const g=group(scene),p=group(g)
- const blanket=canvasMap(600,560,c=>{
+ const blanket=decorMap(600,560,c=>{
   c.fillStyle='#ffe498';c.fillRect(0,0,600,560)
   for(let k=0;k<7;k++){
    c.fillStyle='#ffa32465';c.fillRect(k*100,0,46,560);c.fillRect(0,k*100,600,46)

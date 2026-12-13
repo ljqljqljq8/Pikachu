@@ -202,7 +202,8 @@ export function openBedroom(renderer,{audio,earn,icon,exit}){
   fx.draw(t);room.animate(t,phase==='won')
   const fog=env.fog.value,shade=env.useShade.value
   env.fog.value=env.useShade.value=0
-  renderer.render(scene,cam);env.fog.value=fog;env.useShade.value=shade
+  try{renderer.render(scene,cam)}
+  finally{env.fog.value=fog;env.useShade.value=shade}
  }
  $('brStart').onclick=start;$('brExit').onclick=exit
  return {actor:hero,open:reset,resize,stop,act:start,tick,clear,key(k,down){if(down)keys.add(k);else keys.delete(k)}}

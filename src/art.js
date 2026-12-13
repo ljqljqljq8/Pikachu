@@ -104,6 +104,22 @@ export function canvasMap(w,h,draw){
  const cv=document.createElement('canvas');cv.width=w;cv.height=h; draw(cv.getContext('2d'),w,h)
  const map=new T.CanvasTexture(cv);map.anisotropy=4;return map
 }
+// Static decorations can use a smaller backing store or a plain material.
+// Keep the drawing coordinates unchanged on the smaller canvas.
+export function decorMap(w,h,draw){
+ for(const scale of [1,.5]){
+  try{
+   return canvasMap(w*scale,h*scale,c=>{
+    if(!c)throw new Error('Canvas 2D unavailable')
+    c.scale(scale,scale)
+    draw(c,w,h)
+   })
+  }catch(error){
+   if(scale===.5)console.warn('Decoration unavailable',w,h,error)
+  }
+ }
+ return null
+}
 export function group(parent,x=0,y=0,z=0){
  const g=new T.Group();g.position.set(x,y,z);if(parent)parent.add(g);return g
 }

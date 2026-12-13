@@ -2,6 +2,55 @@ const {root,bundle,dest,deps}=require('./build.cjs')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 const name=process.argv[2]||'room-'+Date.now(),built=process.argv.includes('--built')
+async function desktopEntry(browser,html){
+ const p=await browser.newPage({viewport:{width:1664,height:922},deviceScaleFactor:1.5})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.setDefaultTimeout(15000)
+ try{
+  await p.route('https://localhost/**',r=>r.fulfill({contentType:'text/html',body:html}))
+  await p.addInitScript(()=>{
+   localStorage.setItem('bulba-park:meadow:1',JSON.stringify({wear:'champion',stamps:['ball'],look:[0,0,0,0,0]}))
+   // Width-only text metrics and limited backing stores used to abort entry.
+   const canvas=HTMLCanvasElement.prototype,context=canvas.getContext
+   const pen=CanvasRenderingContext2D.prototype,measure=pen.measureText
+   canvas.getContext=function(type,...args){
+    if(type==='2d'&&this.width>=1500&&this.height>=768)return null
+    return context.call(this,type,...args)
+   }
+   pen.measureText=function(str){return {width:measure.call(this,str).width}}
+  })
+  await p.goto('https://localhost/park')
+  const click=id=>p.locator('#'+id).click()
+  const ready=async()=>{
+   await p.locator('#bedroom[data-phase="idle"] #brStart').waitFor()
+   assert.equal(await p.locator('#brStart').textContent(),'清洁房间')
+   await click('brStart')
+   await p.locator('#bedroom[data-phase="playing"] #brStick').waitFor()
+   await click('brExit')
+   await p.locator('#bed').waitFor()
+  }
+  await click('bed');await ready()
+  // Interrupt control setup on re-entry, then retry without a reload.
+  await p.evaluate(()=>{
+   const find=document.getElementById
+   document.getElementById=function(id){
+    if(id==='brStart'){
+     document.getElementById=find
+     throw new Error('Simulated interruption')
+    }
+    return find.call(this,id)
+   }
+  })
+  await click('bed')
+  await p.locator('#message.on').waitFor()
+  assert.equal(await p.locator('#bedroom').isVisible(),false)
+  await click('bed');await ready()
+  await p.goto('https://localhost/direct#bedroom');await ready()
+  assert.deepEqual(errors,[])
+  console.log('Desktop entry, retry and direct link passed')
+ }finally{await p.close()}
+}
 async function main(){
  const browser=await deps('playwright').chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
  try{
@@ -109,7 +158,10 @@ async function main(){
   assert.match(await p.locator('#infoTitle').textContent(),/1 \/ 12/)
   assert.equal(await p.locator('.stamp:not(.locked)').textContent(),'清洁房间')
   await click('dismiss');await click('ear');await click('ehExit');await click('ice');await click('outShop')
-  assert.deepEqual(errors,[]);console.log('Bedroom checks passed')
+  assert.deepEqual(errors,[])
+  await p.close()
+  await desktopEntry(browser,html)
+  console.log('Bedroom checks passed')
  }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
